@@ -131,3 +131,17 @@ fun formatDurationMs(durationMs: Long): String {
     val seconds = totalSeconds % 60
     return String.format(Locale.US, "%02d:%02d", minutes, seconds)
 }
+
+
+/** Speaker IDs in the standard Kokoro English voice pack shipped with sherpa-onnx. */
+fun kokoroSpeakerId(voiceId: String): Int? = mapOf(
+    "af_heart" to 0,
+    "af_bella" to 1,
+    "af_sarah" to 5,
+    "af_sky" to 7,
+    "am_michael" to 15,
+    "am_adam" to 23,
+    "bf_emma" to 24,
+    "bf_isabella" to 25,
+    "bm_george" to 26,
+)[voiceId]
