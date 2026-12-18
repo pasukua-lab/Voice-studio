@@ -38,6 +38,8 @@ class StudioPreferencesRepository(private val context: Context) {
 
     fun modelFilesReady(): Boolean = ModelManager(context).isModelReady()
 
+    fun missingModelAssets(): List<String> = ModelManager(context).missingAssets()
+
     val savedPresets: Flow<List<VoiceBlendPreset>> = context.studioDataStore.data.map { prefs ->
         decodePresets(prefs[Keys.SAVED_PRESETS_JSON].orEmpty())
     }
