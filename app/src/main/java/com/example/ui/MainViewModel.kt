@@ -13,11 +13,12 @@ import com.example.model.VoiceBlendSlot
 import com.example.model.findKokoroVoice
 import com.example.model.formatBlendFormula
 import com.example.tts.MockTtsEngine
+import com.example.tts.ModelManager
+import com.example.tts.SherpaKokoroTtsEngine
 import com.example.tts.PlaybackStatus
 import com.example.tts.TtsEngine
 import com.example.tts.TtsEngineState
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -270,31 +271,17 @@ class MainViewModel(
     }
 
     fun startModelDownload() {
-        if (_uiState.value.modelStatus != ModelDownloadStatus.NOT_DOWNLOADED) return
-        downloadJob?.cancel()
-        downloadJob = viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    modelStatus = ModelDownloadStatus.DOWNLOADING,
-                    modelDownloadProgress = 0f,
-                )
-            }
-            val totalSteps = 25
-            for (step in 1..totalSteps) {
-                delay(90L)
-                _uiState.update {
-                    it.copy(modelDownloadProgress = step / totalSteps.toFloat())
-                }
-            }
-            preferencesRepository.setModelDownloaded(true)
-            _uiState.update {
-                it.copy(
-                    modelStatus = ModelDownloadStatus.READY,
-                    modelDownloadProgress = 1f,
-                )
-            }
-            showSnackbar("Kokoro-82M (int8) ready for offline synthesis")
+        val ready = preferencesRepository.modelFilesReady()
+        _uiState.update {
+            it.copy(
+                modelStatus = if (ready) ModelDownloadStatus.READY else ModelDownloadStatus.NOT_DOWNLOADED,
+                modelDownloadProgress = if (ready) 1f else 0f,
+            )
         }
+        showSnackbar(
+            if (ready) "Kokoro assets are ready for offline synthesis"
+            else "Copy model.onnx (or model.int8.onnx), voices.bin, tokens.txt and espeak-ng-data/ into files/models/kokoro/",
+        )
     }
 
     fun openSavePresetDialog() {
@@ -381,8 +368,18 @@ class MainViewModel(
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                    val appContext = context.applicationContext
+                    val preferences = StudioPreferencesRepository(appContext)
+                    val modelManager = ModelManager(appContext)
                     return MainViewModel(
-                        preferencesRepository = StudioPreferencesRepository(context.applicationContext),
+                        preferencesRepository = preferences,
+                        engineProvider = { scope ->
+                            if (modelManager.isModelReady()) {
+                                SherpaKokoroTtsEngine(appContext, scope)
+                            } else {
+                                MockTtsEngine(scope)
+                            }
+                        },
                     ) as T
                 }
             }

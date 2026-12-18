@@ -11,6 +11,8 @@ import com.example.model.VoiceBlendPreset
 import com.example.model.VoiceBlendSlot
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flow
+import com.example.tts.ModelManager
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -22,7 +24,6 @@ class StudioPreferencesRepository(private val context: Context) {
 
     private object Keys {
         val DARK_THEME = booleanPreferencesKey("dark_theme")
-        val MODEL_DOWNLOADED = booleanPreferencesKey("kokoro_model_downloaded")
         val SAVED_PRESETS_JSON = stringPreferencesKey("saved_presets_json")
     }
 
@@ -30,9 +31,14 @@ class StudioPreferencesRepository(private val context: Context) {
         prefs[Keys.DARK_THEME] ?: true
     }
 
-    val isModelDownloaded: Flow<Boolean> = context.studioDataStore.data.map { prefs ->
-        prefs[Keys.MODEL_DOWNLOADED] ?: false
+    // The UI status is derived from actual app-private model assets, never a persisted toggle.
+    val isModelDownloaded: Flow<Boolean> = flow {
+        emit(ModelManager(context).isModelReady())
     }
+
+    fun modelFilesReady(): Boolean = ModelManager(context).isModelReady()
+
+    fun missingModelAssets(): List<String> = ModelManager(context).missingAssets()
 
     val savedPresets: Flow<List<VoiceBlendPreset>> = context.studioDataStore.data.map { prefs ->
         decodePresets(prefs[Keys.SAVED_PRESETS_JSON].orEmpty())
@@ -41,12 +47,6 @@ class StudioPreferencesRepository(private val context: Context) {
     suspend fun setDarkTheme(enabled: Boolean) {
         context.studioDataStore.edit { prefs ->
             prefs[Keys.DARK_THEME] = enabled
-        }
-    }
-
-    suspend fun setModelDownloaded(downloaded: Boolean) {
-        context.studioDataStore.edit { prefs ->
-            prefs[Keys.MODEL_DOWNLOADED] = downloaded
         }
     }
 

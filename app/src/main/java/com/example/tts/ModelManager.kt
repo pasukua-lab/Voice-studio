@@ -9,33 +9,28 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 
-/**
- * Stores Kokoro model assets in app-private storage.
- *
- * Supply verified model and voice-pack URLs from the model distribution you choose.
- * This class deliberately does not guess model URLs or file formats.
- */
+/** Kokoro assets live under files/models/kokoro and are never committed to Git. */
 class ModelManager(context: Context) {
-    val modelDir: File = File(context.filesDir, "kokoro")
-    val modelFile: File = File(modelDir, "model_quantized.onnx")
-    val voicesFile: File = File(modelDir, "voices.bin")
+    val modelDir = File(context.filesDir, "models/kokoro")
+    val modelFile: File
+        get() = listOf("model.int8.onnx", "model.onnx")
+            .map { File(modelDir, it) }.firstOrNull { it.isFile } ?: File(modelDir, "model.int8.onnx")
+    val voicesFile = File(modelDir, "voices.bin")
+    val tokensFile = File(modelDir, "tokens.txt")
+    val espeakDataDir = File(modelDir, "espeak-ng-data")
 
-    fun isModelReady(): Boolean =
-        modelFile.isFile && modelFile.length() > 1_000_000L &&
-            voicesFile.isFile && voicesFile.length() > 0L
+    fun missingAssets(): List<String> = buildList {
+        if (!File(modelDir, "model.int8.onnx").isFile && !File(modelDir, "model.onnx").isFile) add("model.int8.onnx or model.onnx")
+        if (!voicesFile.isFile || voicesFile.length() == 0L) add("voices.bin")
+        if (!tokensFile.isFile || tokensFile.length() == 0L) add("tokens.txt")
+        if (!espeakDataDir.isDirectory || espeakDataDir.list()?.isEmpty() != false) add("espeak-ng-data/")
+    }
 
-    /**
-     * Downloads a file into app storage and emits progress from 0.0f to 1.0f.
-     * A temporary file is used so interrupted downloads do not replace a valid asset.
-     */
+    fun isModelReady(): Boolean = missingAssets().isEmpty()
+
     fun downloadFile(urlString: String, destination: File): Flow<Float> = flow {
         require(urlString.startsWith("https://")) { "Model downloads must use HTTPS." }
-        destination.parentFile?.let { parent ->
-            if (!parent.exists() && !parent.mkdirs()) {
-                throw IllegalStateException("Could not create model directory.")
-            }
-        }
-
+        destination.parentFile?.let { if (!it.exists() && !it.mkdirs()) error("Could not create model directory.") }
         val temporary = File(destination.parentFile, destination.name + ".download")
         val connection = (URL(urlString).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000
@@ -43,40 +38,30 @@ class ModelManager(context: Context) {
             instanceFollowRedirects = true
             connect()
         }
-
         try {
-            if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-                throw IllegalStateException("Download failed: HTTP ${connection.responseCode}")
-            }
-
-            val totalBytes = connection.contentLengthLong
-            var downloadedBytes = 0L
-
+            if (connection.responseCode != HttpURLConnection.HTTP_OK) error("Download failed: HTTP ${connection.responseCode}")
+            val total = connection.contentLengthLong
+            var downloaded = 0L
             connection.inputStream.use { input ->
                 temporary.outputStream().buffered().use { output ->
                     val buffer = ByteArray(16 * 1024)
                     while (true) {
                         val count = input.read(buffer)
-                        if (count == -1) break
+                        if (count < 0) break
                         output.write(buffer, 0, count)
-                        downloadedBytes += count
-                        if (totalBytes > 0L) {
-                            emit((downloadedBytes.toFloat() / totalBytes).coerceIn(0f, 1f))
-                        }
+                        downloaded += count
+                        if (total > 0) emit((downloaded.toFloat() / total).coerceIn(0f, 1f))
                     }
                 }
             }
-
             if (!temporary.renameTo(destination)) {
                 destination.delete()
-                if (!temporary.renameTo(destination)) {
-                    throw IllegalStateException("Could not finalize downloaded model file.")
-                }
+                check(temporary.renameTo(destination)) { "Could not finalize downloaded model file." }
             }
-            emit(1.0f)
+            emit(1f)
         } finally {
             connection.disconnect()
-            if (temporary.exists()) temporary.delete()
+            temporary.delete()
         }
     }.flowOn(Dispatchers.IO)
 }

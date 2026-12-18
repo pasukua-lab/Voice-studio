@@ -16,4 +16,13 @@
 local.properties
 .env
 debug.keystore
+my-upload-key.jks
 .android-preview/
+# Keep neural model files and generated native/runtime binaries out of Git.
+*.onnx
+*.bin
+*.npz
+*.tar.bz2
+*.aar
+app/src/main/jniLibs/
+app/libs/
