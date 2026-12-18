@@ -14,7 +14,10 @@ android {
 
   defaultConfig {
     applicationId = "com.aistudio.voicestudio.kxrqmt"
-    minSdk = 24
+    minSdk = 26
+    ndk {
+      abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+    }
     targetSdk = 37
     versionCode = 1
     versionName = "1.0"
@@ -119,6 +122,7 @@ dependencies {
   // implementation(libs.googleid)
   // implementation(libs.firebase.appcheck.recaptcha)
   // implementation(libs.firebase.appcheck.debug)
+  implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
   // implementation(libs.logging.interceptor)
