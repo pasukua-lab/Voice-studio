@@ -1,0 +1,85 @@
+<resources>
+    <string name="app_name">Voice Studio</string>
+    <string name="app_subtitle">Kokoro Offline TTS</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_studio">Studio</string>
+    <string name="nav_voices">Voices</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Studio Screen -->
+    <string name="studio_header_title">Voice Studio</string>
+    <string name="studio_header_subtitle">Offline Kokoro Neural Synthesis</string>
+    <string name="studio_script_label">Synthesis Script</string>
+    <string name="studio_script_placeholder">Enter or paste text to synthesize offline…</string>
+    <string name="studio_char_counter">%1$d / %2$d</string>
+    <string name="action_paste">Paste</string>
+    <string name="action_clear">Clear</string>
+    <string name="cd_paste_text">Paste text from clipboard</string>
+    <string name="cd_clear_text">Clear script text</string>
+
+    <!-- Voice Blending -->
+    <string name="blending_panel_title">Voice Blending</string>
+    <string name="enable_voice_blending">Enable Voice Blending</string>
+    <string name="single_voice_label">Active Voice</string>
+    <string name="voice_slot_label">Voice %1$d</string>
+    <string name="add_third_voice">Add 3rd Voice</string>
+    <string name="cd_remove_voice">Remove voice slot %1$d</string>
+    <string name="cd_expand_blending">Expand or collapse voice blending panel</string>
+    <string name="cd_voice_weight_slider">Weight slider for %1$s</string>
+    <string name="save_current_blend">Save Blend</string>
+
+    <!-- Audio Controls -->
+    <string name="playback_controls_title">Audio &amp; Playback</string>
+    <string name="speed_label">Speed</string>
+    <string name="action_reset">Reset</string>
+    <string name="cd_speed_slider">Playback speed slider from 0.5x to 2.0x</string>
+    <string name="cd_reset_speed">Reset playback speed to 1.0x</string>
+    <string name="action_generate_play">Generate &amp; Play</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_synthesizing">Synthesizing…</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_export_wav">Export WAV</string>
+    <string name="cd_playback_progress">Playback progress</string>
+
+    <!-- Voices Screen -->
+    <string name="voices_header_title">Voice &amp; Model Manager</string>
+    <string name="voices_header_subtitle">Kokoro Acoustic Weights &amp; Saved Mixes</string>
+    <string name="model_name_kokoro">Kokoro-82M (int8 quantized)</string>
+    <string name="model_size_approx">~170 MB</string>
+    <string name="model_status_not_downloaded">Not Downloaded</string>
+    <string name="model_status_downloading">Downloading</string>
+    <string name="model_status_ready">Ready</string>
+    <string name="action_download_model">Download Model</string>
+    <string name="action_downloading_percent">Downloading %1$d%%</string>
+    <string name="action_model_ready">Offline Ready</string>
+    <string name="saved_blends_title">Saved Voice Blends</string>
+    <string name="save_studio_mix_cta">Save Current Studio Mix</string>
+    <string name="saved_blends_empty_title">No saved voice blends yet</string>
+    <string name="saved_blends_empty_body">Enable Voice Blending in Studio with 2 or 3 voices, dial in your ratio, and save the preset here for instant recall.</string>
+    <string name="cd_delete_preset">Delete preset %1$s</string>
+    <string name="dialog_save_preset_title">Save Voice Blend</string>
+    <string name="dialog_preset_name_label">Preset Name</string>
+    <string name="dialog_preset_name_hint">e.g. Warm Narrator</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_header_title">Studio Settings</string>
+    <string name="settings_header_subtitle">Appearance, Audio Pipeline &amp; Runtime</string>
+    <string name="setting_dark_theme_title">Dark Studio Theme</string>
+    <string name="setting_dark_theme_subtitle">Switch between dark acoustic studio and light mode</string>
+    <string name="setting_sample_rate_title">Audio Sample Rate</string>
+    <string name="setting_sample_rate_value">24,000 Hz</string>
+    <string name="setting_sample_rate_subtitle">16-bit Mono PCM • Read-only hardware target</string>
+    <string name="setting_battery_title">Battery Optimization</string>
+    <string name="setting_battery_body">Exempting Voice Studio from battery optimization in Android system settings prevents the OS from suspending background synthesis during long-form narration exports.</string>
+    <string name="setting_engine_info_title">Engine Info</string>
+    <string name="setting_engine_active_label">Active Backend</string>
+    <string name="setting_engine_active_value">MockTtsEngine (UI &amp; Timing Simulation)</string>
+    <string name="setting_engine_next_label">Native Runtime Slot</string>
+    <string name="setting_engine_next_value">sherpa-onnx / ONNX Runtime (Ready to Wire)</string>
+    <string name="setting_engine_model_label">Target Acoustic Model</string>
+    <string name="setting_engine_model_value">Kokoro-82M int8 • Offline First</string>
+</resources>

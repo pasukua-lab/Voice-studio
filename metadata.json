@@ -1,0 +1,6 @@
+{
+  "name": "Voice Studio",
+  "description": "Offline-first text-to-speech voice synthesis and blending studio powered by Kokoro TTS",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
